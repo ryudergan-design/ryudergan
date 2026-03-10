@@ -1,0 +1,43 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node:*)",
+      "WebSearch",
+      "Bash(npm run:*)",
+      "Bash(ls:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npm install:*)",
+      "Bash(do git:*)",
+      "Bash(npx next:*)",
+      "Skill(gsd:execute-phase)",
+      "Bash(test:*)",
+      "Bash(cat:*)",
+      "Bash(wc:*)",
+      "Bash(echo:*)",
+      "Bash(curl:*)",
+      "Bash(do:*)",
+      "Bash(npx supabase:*)",
+      "Bash(npx vitest:*)",
+      "Skill(gsd:plan-phase)",
+      "Bash(grep:*)",
+      "Bash(mv:*)",
+      "Bash(for f in \"/c/Users/Luiz/Desktop/I9 - CHAMADOS/supabase/migrations\"/*.sql)",
+      "Read(//c/Users/Luiz/Desktop/I9 - CHAMADOS/**)",
+      "Bash(done)",
+      "Bash(find:*)",
+      "Bash(cp:*)",
+      "Bash(rm:*)",
+      "Bash(sed:*)",
+      "Bash(taskkill:*)",
+      "Bash(npx vercel:*)",
+      "Bash(npx tsx:*)",
+      "Bash(npm:*)",
+      "Bash(tasklist:*)",
+      "Bash(gh auth:*)",
+      "Bash(winget install:*)",
+      "Bash(where gh:*)",
+      "Read(//c/Program Files/**)",
+      "Bash(export PATH=\"$PATH:/c/Program Files/GitHub CLI\" && gh --version 2>&1)"
+    ]
+  }
+}

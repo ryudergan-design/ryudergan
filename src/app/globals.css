@@ -1,0 +1,128 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* i9 Automations — Navy + Teal Edition */
+
+    /* Brand */
+    --i9-deep-navy: #031E2F;
+    --i9-navy: #042E46;
+    --i9-navy-mid: #05395A;
+    --i9-navy-light: #064870;
+    --i9-teal-soft: #83FFE7;
+
+    /* Surfaces (deep navy palette) */
+    --background: #020F1A;
+    --foreground: #E8F4FF;
+    --surface: #031824;
+    --surface-raise: #052840;
+    --surface-hover: #063250;
+
+    /* Primary -- teal accent */
+    --primary: #03DDDD;
+    --primary-foreground: #020F1A;
+
+    /* Secondary */
+    --secondary: rgba(232,244,255,0.55);
+    --secondary-foreground: #E8F4FF;
+
+    /* Accent */
+    --accent: #052840;
+    --accent-foreground: #E8F4FF;
+
+    /* Muted */
+    --muted: #031824;
+    --muted-foreground: rgba(232,244,255,0.55);
+
+    /* Card */
+    --card: #041F2E;
+    --card-foreground: #E8F4FF;
+
+    /* Popover */
+    --popover: #052840;
+    --popover-foreground: #E8F4FF;
+
+    /* Teal accent */
+    --teal: #03DDDD;
+    --teal-dim: rgba(3,221,221,0.55);
+    --teal-ghost: rgba(3,221,221,0.08);
+    --teal-border: rgba(3,221,221,0.22);
+    --teal-glow: rgba(3,221,221,0.07);
+
+    /* Border / Input / Ring -- teal-derived */
+    --border: rgba(3,221,221,0.07);
+    --border-mid: rgba(3,221,221,0.13);
+    --border-strong: rgba(3,221,221,0.22);
+    --input: #031824;
+    --ring: rgba(3,221,221,0.07);
+
+    /* Text */
+    --text-primary: #E8F4FF;
+    --text-secondary: rgba(232,244,255,0.55);
+    --text-tertiary: rgba(232,244,255,0.30);
+    --text-disabled: rgba(232,244,255,0.16);
+
+    /* Radius */
+    --radius: 0.5rem;
+
+    /* Destructive */
+    --destructive: #F87171;
+    --destructive-foreground: #020F1A;
+
+    /* Semantic colors */
+    --positive: #4ADE80;
+    --warning: #F59E0B;
+    --info: #7DA8C9;
+    --purple: #9E8FD4;
+
+    /* Chart colors */
+    --chart-1: #03DDDD;
+    --chart-2: #4ADE80;
+    --chart-3: #F87171;
+    --chart-4: #F59E0B;
+    --chart-5: #9E8FD4;
+
+    /* Font */
+    --font-display: 'Sora', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+
+    /* Radii */
+    --r-sm: 6px;
+    --r-md: 10px;
+    --r-lg: 14px;
+    --r-xl: 20px;
+    --r-full: 9999px;
+
+    /* Sidebar */
+    --sidebar-background: #031824;
+    --sidebar-foreground: #E8F4FF;
+    --sidebar-primary: #03DDDD;
+    --sidebar-primary-foreground: #020F1A;
+    --sidebar-accent: rgba(3,221,221,0.06);
+    --sidebar-accent-foreground: #E8F4FF;
+    --sidebar-border: rgba(3,221,221,0.07);
+    --sidebar-ring: rgba(3,221,221,0.07);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(3,221,221,0.12);
+  border-radius: 4px;
+}

@@ -1,0 +1,276 @@
+/* ══════════════════════════════
+   PORTAL DO SOLICITANTE — STYLES
+══════════════════════════════ */
+
+/* ── Background layers (identical to auth) ── */
+.portal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.portal-bg-base {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 75% at 78% 10%, rgba(3,221,221,0.08) 0%, transparent 58%),
+    radial-gradient(ellipse 60% 55% at 92% 88%, rgba(3,100,140,0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 75% 60% at 8% 65%, rgba(4,46,70,0.40) 0%, transparent 60%),
+    radial-gradient(ellipse 45% 40% at 50% 42%, rgba(3,30,47,0.30) 0%, transparent 50%),
+    #020F1A;
+  animation: portalBlobDrift 20s ease-in-out infinite alternate;
+}
+
+.portal-bg-bands {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    -48deg,
+    transparent 0%, transparent 20%,
+    rgba(3,221,221,0.028) 22%, rgba(3,221,221,0.055) 26%,
+    rgba(3,221,221,0.028) 30%, transparent 32%,
+    transparent 44%,
+    rgba(3,221,221,0.018) 46%, rgba(3,221,221,0.038) 49%,
+    rgba(3,221,221,0.018) 52%, transparent 54%,
+    transparent 68%,
+    rgba(3,221,221,0.012) 70%, rgba(3,221,221,0.024) 72%,
+    rgba(3,221,221,0.012) 74%, transparent 76%
+  );
+  mix-blend-mode: screen;
+}
+
+.portal-bg-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.65;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.80' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 280px 280px;
+  animation: portalGrainS 0.85s steps(3) infinite;
+  mix-blend-mode: overlay;
+}
+
+.portal-bg-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 130% 100% at 50% 50%, transparent 25%, rgba(0,0,0,0.58) 100%);
+}
+
+.portal-glow {
+  position: fixed;
+  top: -12vh;
+  right: -6vw;
+  width: 52vw;
+  height: 60vh;
+  background: radial-gradient(ellipse, rgba(3,221,221,0.08) 0%, transparent 68%);
+  z-index: 1;
+  pointer-events: none;
+  animation: portalGlowFloat 14s ease-in-out infinite alternate;
+}
+
+/* ── Topbar ── */
+.portal-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: 62px;
+  background: rgba(2,15,26,0.94);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border-bottom: 1px solid rgba(3,221,221,0.07);
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  box-shadow: 0 1px 32px rgba(0,0,0,0.40);
+}
+
+.portal-topbar-shimmer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 5%, rgba(3,221,221,0.14) 30%, rgba(3,221,221,0.26) 50%, rgba(3,221,221,0.14) 70%, transparent 95%);
+}
+
+/* ── Cards ── */
+.portal-card {
+  background: rgba(4,31,46,0.52);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(3,221,221,0.07);
+  border-radius: 14px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.20s;
+}
+.portal-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(3,221,221,0.10), transparent);
+  pointer-events: none;
+}
+.portal-card:hover {
+  background: rgba(5,40,64,0.68);
+  border-color: rgba(3,221,221,0.13);
+  transform: translateY(-2px);
+}
+
+/* ── Ticket row ── */
+.portal-ticket-row {
+  display: grid;
+  align-items: center;
+  padding: 0 22px;
+  height: 54px;
+  border-bottom: 1px solid rgba(3,221,221,0.06);
+  cursor: pointer;
+  transition: background 0.12s;
+  animation: portalFadeUp 0.3s ease both;
+}
+.portal-ticket-row:last-child {
+  border-bottom: none;
+}
+.portal-ticket-row:hover {
+  background: rgba(3,221,221,0.04);
+}
+
+/* ── Skeleton ── */
+.portal-skel {
+  background: linear-gradient(90deg, rgba(3,221,221,0.04) 25%, rgba(3,221,221,0.09) 50%, rgba(3,221,221,0.04) 75%);
+  background-size: 600px 100%;
+  animation: portalShimmer 1.8s infinite;
+  border-radius: 6px;
+}
+
+/* ── Tabs ── */
+.portal-tab {
+  padding: 8px 16px 10px;
+  font-family: var(--font-dm-sans), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: none;
+  transition: all 0.15s;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* ── Buttons ── */
+.portal-btn-primary {
+  background: #03DDDD;
+  color: #050F14;
+  border: none;
+  font-family: var(--font-dm-sans), sans-serif;
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 11px 24px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.16s;
+  letter-spacing: 0.02em;
+  position: relative;
+  overflow: hidden;
+}
+.portal-btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.55s ease;
+}
+.portal-btn-primary:hover {
+  background: #1AEEEE;
+  box-shadow: 0 0 32px rgba(3,221,221,0.25);
+}
+.portal-btn-primary:hover::after {
+  transform: translateX(120%);
+}
+.portal-btn-primary:active {
+  transform: scale(0.99);
+}
+.portal-btn-primary:disabled {
+  background: rgba(3,221,221,0.15);
+  color: rgba(3,221,221,0.45);
+  pointer-events: none;
+}
+
+.portal-btn-ghost {
+  background: rgba(3,24,36,0.52);
+  backdrop-filter: blur(20px);
+  color: rgba(232,244,255,0.55);
+  border: 1px solid rgba(3,221,221,0.07);
+  font-family: var(--font-dm-sans), sans-serif;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0;
+}
+.portal-btn-ghost:hover {
+  border-color: rgba(3,221,221,0.13);
+  color: rgba(232,244,255,0.80);
+  background: rgba(3,221,221,0.06);
+}
+
+/* ── Scrollbar ── */
+.portal-root ::-webkit-scrollbar {
+  width: 3px;
+}
+.portal-root ::-webkit-scrollbar-thumb {
+  background: rgba(3,221,221,0.10);
+  border-radius: 3px;
+}
+
+/* ── Keyframes ── */
+@keyframes portalFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes portalFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes portalBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.15; }
+}
+
+@keyframes portalShimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position: 600px 0; }
+}
+
+@keyframes portalFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+@keyframes portalBlobDrift {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.82; }
+  100% { opacity: 1; }
+}
+
+@keyframes portalGlowFloat {
+  0%   { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-25px, 35px) scale(1.06); }
+}
+
+@keyframes portalGrainS {
+  0%   { background-position: 0 0; }
+  33%  { background-position: -70px -55px; }
+  66%  { background-position: 55px -75px; }
+  100% { background-position: 0 0; }
+}
