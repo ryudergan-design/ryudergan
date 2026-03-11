@@ -28,9 +28,15 @@ export interface TicketRow {
   priority: TicketPriority
   category: JoinedCategory | null
   due_at: string | null
+  sla_policy_id: string | null
+  sla_response_due_at: string | null
   sla_resolution_due_at: string | null
+  sla_total_response_minutes: number | null
   sla_total_resolution_minutes: number | null
   sla_paused_at: string | null
+  sla_elapsed_paused: number | null
+  sla_response_status: string | null
+  sla_resolution_status: string | null
   organization: { name: string } | null
   requester: JoinedUser | null
   assignee: JoinedUser | null
@@ -52,11 +58,7 @@ export interface TicketDetail extends TicketRow {
   updated_at: string
   sistema: string | null
   empresa: string | null
-  sla_response_due_at: string | null
-  sla_total_response_minutes: number | null
   sla_first_response_at: string | null
-  sla_response_status: string | null
-  sla_resolution_status: string | null
   comments: TicketComment[]
   history: TicketHistoryEntry[]
 }
@@ -72,6 +74,8 @@ export interface TicketQueryParams {
   sortOrder: 'asc' | 'desc'
   filters: {
     status?: TicketStatus
+    /** Filter by multiple statuses (e.g., active statuses) */
+    statuses?: TicketStatus[]
     priority?: TicketPriority
     /** Filter by multiple priorities (e.g., high + urgent) */
     priorities?: TicketPriority[]

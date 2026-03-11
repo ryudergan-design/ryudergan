@@ -14,9 +14,9 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Desk Shell & Ticket Core** - 4-column workspace with ticket CRUD, composer, timeline, and file attachments (completed 2026-03-10)
 - [x] **Phase 2: Filters, Views & Bulk Actions** - Ticket filtering, saved views, bulk operations, and global search (completed 2026-03-10)
-- [ ] **Phase 3: Requester Portal** - Requester-facing ticket creation, tracking, replies, and CSAT
-- [ ] **Phase 4: Knowledge Base** - Article CRUD, categories, search, and ticket-to-KB conversion
-- [ ] **Phase 5: Admin, SLA & Notifications** - User management, SLA policies, business hours, templates, and email notifications
+- [x] **Phase 3: Requester Portal** - Requester-facing ticket creation, tracking, replies, and CSAT (completed 2026-03-10)
+- [x] **Phase 4: Knowledge Base** - Article CRUD, categories, search, and ticket-to-KB conversion (completed 2026-03-11)
+- [x] **Phase 5: Admin, SLA & Notifications** - User management, SLA policies, business hours, templates, and email notifications (completed 2026-03-11)
 - [ ] **Phase 6: Realtime Collaboration** - Presence indicators, typing awareness, field locking, and live updates
 - [ ] **Phase 7: Theme & Polish** - Light/dark mode toggle with persistent preference
 
@@ -35,10 +35,10 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 4/4 plans complete
 
 Plans:
-- [ ] 01-01-PLAN.md -- Desk Shell foundation: 4-column layout, sidebar, topbar, views panel, infra fixes
-- [ ] 01-02-PLAN.md -- Ticket CRUD: server actions, list, detail, sidebar properties, create modal
-- [ ] 01-03-PLAN.md -- Composer and Timeline: Tiptap editor, tabs, toolbar, templates, draft, timeline
-- [ ] 01-04-PLAN.md -- File attachments: drag-and-drop, inline images, storage, visual checkpoint
+- [x] 01-01-PLAN.md -- Desk Shell foundation: 4-column layout, sidebar, topbar, views panel, infra fixes
+- [x] 01-02-PLAN.md -- Ticket CRUD: server actions, list, detail, sidebar properties, create modal
+- [x] 01-03-PLAN.md -- Composer and Timeline: Tiptap editor, tabs, toolbar, templates, draft, timeline
+- [x] 01-04-PLAN.md -- File attachments: drag-and-drop, inline images, storage, visual checkpoint
 
 ### Phase 2: Filters, Views & Bulk Actions
 **Goal**: Agents can efficiently find, filter, and batch-manage tickets through saved views, search, and bulk operations
@@ -53,10 +53,10 @@ Plans:
 **Plans:** 4/4 plans complete
 
 Plans:
-- [ ] 02-00-PLAN.md -- Wave 0 test scaffolds: stub test files and Supabase mock helper
-- [ ] 02-01-PLAN.md -- Filter infrastructure: types, migrations, multi-select filter bar, URL-based filter state
-- [ ] 02-02-PLAN.md -- Global search command palette: Ctrl+K, FTS with snippets, recents, quick actions
-- [ ] 02-03-PLAN.md -- Saved views CRUD, bulk actions, and wiring all Phase 2 components into the app
+- [x] 02-00-PLAN.md -- Wave 0 test scaffolds: stub test files and Supabase mock helper
+- [x] 02-01-PLAN.md -- Filter infrastructure: types, migrations, multi-select filter bar, URL-based filter state
+- [x] 02-02-PLAN.md -- Global search command palette: Ctrl+K, FTS with snippets, recents, quick actions
+- [x] 02-03-PLAN.md -- Saved views CRUD, bulk actions, and wiring all Phase 2 components into the app
 
 ### Phase 3: Requester Portal
 **Goal**: Requesters can create tickets, track their status, communicate with agents, rate resolutions, and browse KB articles through a simplified portal interface
@@ -68,13 +68,13 @@ Plans:
   3. Requester sees KB article suggestions when typing a ticket title, reducing unnecessary ticket creation
   4. Requester can browse and search Knowledge Base articles from the portal
   5. Requester can rate a resolved ticket with a CSAT score (1-5)
-**Plans:** 4 plans
+**Plans:** 4/4 plans complete
 
 Plans:
-- [ ] 03-00-PLAN.md -- Wave 0 test scaffolds: 8 portal test stubs and Supabase mock helper
-- [ ] 03-01-PLAN.md -- RLS bug fixes (storage + KB roles), portal layout, home page, ticket list
-- [ ] 03-02-PLAN.md -- Ticket creation form with KB deflection suggestions and file uploads
-- [ ] 03-03-PLAN.md -- Ticket detail with timeline, reply composer, CSAT rating, KB browse
+- [x] 03-00-PLAN.md -- Wave 0 test scaffolds: 8 portal test stubs and Supabase mock helper
+- [x] 03-01-PLAN.md -- RLS bug fixes (storage + KB roles), portal layout, home page, ticket list
+- [x] 03-02-PLAN.md -- Ticket creation form with KB deflection suggestions and file uploads
+- [x] 03-03-PLAN.md -- Ticket detail with timeline, reply composer, CSAT rating, KB browse
 
 ### Phase 4: Knowledge Base
 **Goal**: Agents can create, edit, and publish KB articles organized by category, including converting ticket conversations into articles
@@ -84,12 +84,12 @@ Plans:
   1. Agent can create a KB article with title, rich text content, and category, and toggle it between published and draft
   2. Agent can create a KB article pre-filled from a ticket conversation via "Add to KB" action
   3. KB articles are organized by categories and searchable via Portuguese full-text search
-**Plans:** 3 plans
+**Plans:** 3/3 plans complete
 
 Plans:
-- [ ] 04-01-PLAN.md -- KB foundation: migration (source_ticket_id, agent search RPC), types, validations, server actions
-- [ ] 04-02-PLAN.md -- Articles list page with sortable table, search, status filter, and read-only article view
-- [ ] 04-03-PLAN.md -- Tiptap editor page with auto-save, inline title, properties sidebar, publish toggle, new article flow
+- [x] 04-01-PLAN.md -- KB foundation: migration (source_ticket_id, agent search RPC), types, validations, server actions
+- [x] 04-02-PLAN.md -- Articles list page with sortable table, search, status filter, and read-only article view
+- [x] 04-03-PLAN.md -- Tiptap editor page with auto-save, inline title, properties sidebar, publish toggle, new article flow
 
 ### Phase 5: Admin, SLA & Notifications
 **Goal**: Admins can manage users, departments, categories, SLA policies, business hours, templates, and notification settings, with SLA badges visible on tickets
@@ -101,16 +101,16 @@ Plans:
   3. Tickets display SLA badges showing time remaining or breach status, with timers that pause outside business hours
   4. Admin can manage canned response templates, configure which events trigger notifications, and edit email template content per event type
   5. Email notifications are sent for key events (new ticket, assigned, replied, resolved)
-**Plans:** 7 plans
+**Plans:** 7/7 plans complete
 
 Plans:
-- [ ] 05-00-PLAN.md -- Wave 0 test scaffolds: 9 test stubs and Supabase mock helper
-- [ ] 05-01-PLAN.md -- Migrations, admin layout/sidebar, dashboard, departments & categories CRUD
-- [ ] 05-02-PLAN.md -- User management CRUD (list, create via invite/direct, edit, deactivate)
-- [ ] 05-03-PLAN.md -- SLA policies CRUD, business hours config, SLA calculator utility
-- [ ] 05-04-PLAN.md -- SLA badges on ticket list and detail sidebar, fix cron for business hours
-- [ ] 05-05-PLAN.md -- Canned templates CRUD and notification settings toggle matrix
-- [ ] 05-06-PLAN.md -- Email template editor UI, React Email pipeline, sendNotification, wire into ticket actions
+- [x] 05-00-PLAN.md -- Wave 0 test scaffolds: 9 test stubs and Supabase mock helper
+- [x] 05-01-PLAN.md -- Migrations, admin layout/sidebar, dashboard, departments & categories CRUD
+- [x] 05-02-PLAN.md -- User management CRUD (list, create via invite/direct, edit, deactivate)
+- [x] 05-03-PLAN.md -- SLA policies CRUD, business hours config, SLA calculator utility
+- [x] 05-04-PLAN.md -- SLA badges on ticket list and detail sidebar, fix cron for business hours
+- [x] 05-05-PLAN.md -- Canned templates CRUD and notification settings toggle matrix
+- [x] 05-06-PLAN.md -- Email template editor UI, React Email pipeline, sendNotification, wire into ticket actions
 
 ### Phase 6: Realtime Collaboration
 **Goal**: Multiple agents can collaborate on the same ticket with presence awareness, typing indicators, field-level locking, and live data updates
@@ -147,8 +147,8 @@ Phases execute in numeric order. Phases 2, 3, 4, 5, 6 all depend on Phase 1 but 
 |-------|----------------|--------|-----------|
 | 1. Desk Shell & Ticket Core | 4/4 | Complete   | 2026-03-10 |
 | 2. Filters, Views & Bulk Actions | 4/4 | Complete   | 2026-03-10 |
-| 3. Requester Portal | 1/4 | Executing | - |
-| 4. Knowledge Base | 0/3 | Planning complete | - |
-| 5. Admin, SLA & Notifications | 0/7 | Planning complete | - |
+| 3. Requester Portal | 4/4 | Complete | 2026-03-10 |
+| 4. Knowledge Base | 3/3 | Complete | 2026-03-11 |
+| 5. Admin, SLA & Notifications | 7/7 | Complete | 2026-03-11 |
 | 6. Realtime Collaboration | 0/1 | Not started | - |
 | 7. Theme & Polish | 0/1 | Not started | - |

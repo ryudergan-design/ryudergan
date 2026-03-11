@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useTransition } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
@@ -24,7 +24,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
-import { TICKET_PRIORITIES } from '@/types/tickets'
+import { TICKET_PRIORITIES, TICKET_CATEGORIES } from '@/types/tickets'
 import { createClient } from '@/lib/supabase/client'
 import { createTicket } from '@/lib/actions/ticket-actions'
 import { cn } from '@/lib/utils'
@@ -55,8 +55,13 @@ export function CreateTicketModal({
   onOpenChange,
   onCreated,
 }: CreateTicketModalProps) {
+  const [mounted, setMounted] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [categories, setCategories] = useState<CategoryOption[]>([])
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -73,10 +78,17 @@ export function CreateTicketModal({
     if (!open) return
     async function load() {
       const supabase = createClient()
-      const { data } = await supabase
+      
+      const { data, error } = await supabase
         .from('categories')
         .select('id, name')
         .order('name')
+
+      if (error) {
+        console.error('[CreateTicketModal] Error loading categories:', error.message)
+        return
+      }
+
       if (data) setCategories(data)
     }
     load()
@@ -114,6 +126,8 @@ export function CreateTicketModal({
       }
     })
   }
+
+  if (!mounted) return null
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -157,47 +171,66 @@ export function CreateTicketModal({
           {/* Priority */}
           <div className="space-y-2">
             <Label>Prioridade</Label>
-            <Select
-              value={form.watch('priority')}
-              onValueChange={(v) => form.setValue('priority', v as FormValues['priority'])}
-              disabled={isPending}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TICKET_PRIORITIES.map((p) => (
-                  <SelectItem key={p.value} value={p.value}>
-                    <div className="flex items-center gap-2">
-                      <span className={cn('h-2 w-2 rounded-full', p.color)} />
-                      {p.label}
-                    </div>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Controller
+              control={form.control}
+              name="priority"
+              render={({ field }) => (
+                <Select
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  disabled={isPending}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TICKET_PRIORITIES.map((p) => (
+                      <SelectItem key={p.value} value={p.value}>
+                        <span className="flex items-center gap-2">
+                          <span className={cn('h-2 w-2 rounded-full', p.color)} />
+                          {p.label}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </div>
 
           {/* Category */}
           <div className="space-y-2">
             <Label>Categoria</Label>
-            <Select
-              value={form.watch('category_id') ?? ''}
-              onValueChange={(v) => form.setValue('category_id', v)}
-              disabled={isPending}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecionar categoria (opcional)" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Nenhuma</SelectItem>
-                {categories.map((c) => (
-                  <SelectItem key={c.id} value={c.id}>
-                    {c.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Controller
+              control={form.control}
+              name="category_id"
+              render={({ field }) => (
+                <Select
+                  value={field.value ?? ''}
+                  onValueChange={field.onChange}
+                  disabled={isPending}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecionar categoria (opcional)" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="_none">Nenhuma</SelectItem>
+                    {/* Database categories */}
+                    {categories.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                    {/* Fallback/Hardcoded categories (only if not in database list) */}
+                    {categories.length === 0 && TICKET_CATEGORIES.map((c) => (
+                      <SelectItem key={c.name} value={c.name}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
           </div>
 
           <DialogFooter>

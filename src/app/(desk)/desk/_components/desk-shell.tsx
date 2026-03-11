@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
 import {
   ResizablePanelGroup,
   ResizablePanel,
@@ -32,20 +33,66 @@ interface DeskShellProps {
  */
 export function DeskShell({
   userId,
+  userEmail,
   userName,
   userAvatar,
+  children,
 }: DeskShellProps) {
-  const [selectedView, setSelectedView] = useState('all')
+  const pathname = usePathname()
+  const router = useRouter()
+  
+  // Initialize view based on URL
+  const [selectedView, setSelectedView] = useState(() => {
+    if (pathname?.startsWith('/desk/knowledge')) return 'knowledge'
+    if (pathname?.startsWith('/desk/tickets')) return 'tickets'
+    if (pathname?.startsWith('/desk/dashboard')) return 'dashboard'
+    return 'all' // Desk Home
+  })
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null)
   const [showCreateModal, setShowCreateModal] = useState(false)
   const { open: paletteOpen, setOpen: setPaletteOpen } = useCommandPalette()
+
+  // Sync selectedView with pathname
+  useEffect(() => {
+    if (pathname?.startsWith('/desk/knowledge')) {
+      setSelectedView('knowledge')
+    } else if (pathname?.startsWith('/desk/tickets')) {
+      setSelectedView('tickets')
+    } else if (pathname?.startsWith('/desk/dashboard')) {
+      setSelectedView('dashboard')
+    } else if (pathname === '/desk') {
+      setSelectedView('all')
+    }
+  }, [pathname])
+
+  const handleSelectView = (view: string) => {
+    setSelectedView(view)
+    switch (view) {
+      case 'knowledge':
+        router.push('/desk/knowledge')
+        break
+      case 'tickets':
+        router.push('/desk/tickets')
+        break
+      case 'dashboard':
+        router.push('/desk/dashboard')
+        break
+      case 'all':
+        router.push('/desk')
+        break
+    }
+  }
+
+  // Determine if we should show the 3-panel ticket layout or the children
+  // ONLY for the dedicated tickets route
+  const isTicketsView = pathname?.startsWith('/desk/tickets')
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-background">
       {/* Fixed-width icon sidebar */}
       <IconSidebar
         selectedView={selectedView}
-        onSelectView={setSelectedView}
+        onSelectView={handleSelectView}
         userName={userName}
         userAvatar={userAvatar}
       />
@@ -60,42 +107,54 @@ export function DeskShell({
           onSearchOpen={() => setPaletteOpen(true)}
         />
 
-        {/* Resizable 3-panel layout */}
-        <ResizablePanelGroup direction="horizontal" className="flex-1">
-          {/* Panel 1: Views */}
-          <ResizablePanel defaultSize={15} minSize={10} maxSize={25}>
-            <ViewsPanel
-              userId={userId}
-              selectedView={selectedView}
-              onSelectView={setSelectedView}
-            />
-          </ResizablePanel>
+        {isTicketsView ? (
+          /* Resizable 3-panel layout for tickets with NO maxSize constraints */
+          <ResizablePanelGroup 
+            direction="horizontal" 
+            className="flex-1"
+          >
+            {/* Panel 1: Views */}
+            <ResizablePanel defaultSize={15} minSize={0}>
+              <ViewsPanel
+                userId={userId}
+                selectedView={selectedView}
+                onSelectView={setSelectedView}
+              />
+            </ResizablePanel>
 
-          <ResizableHandle withHandle />
+            <ResizableHandle withHandle />
 
-          {/* Panel 2: Ticket list */}
-          <ResizablePanel defaultSize={25} minSize={15} maxSize={40}>
-            <TicketList
-              userId={userId}
-              selectedView={selectedView}
-              selectedTicketId={selectedTicketId}
-              onSelectTicket={setSelectedTicketId}
-            />
-          </ResizablePanel>
+            {/* Panel 2: Ticket list - Completely free to expand */}
+            <ResizablePanel defaultSize={35} minSize={0}>
+              <TicketList
+                userId={userId}
+                selectedView={selectedView}
+                selectedTicketId={selectedTicketId}
+                onSelectTicket={setSelectedTicketId}
+              />
+            </ResizablePanel>
 
-          <ResizableHandle withHandle />
+            <ResizableHandle withHandle />
 
-          {/* Panel 3: Detail / Empty state */}
-          <ResizablePanel defaultSize={60}>
-            <div className="h-full overflow-auto">
-              {selectedTicketId ? (
-                <TicketDetail ticketId={selectedTicketId} />
-              ) : (
-                <EmptyState />
-              )}
-            </div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
+            {/* Panel 3: Detail / Empty state */}
+            <ResizablePanel defaultSize={50} minSize={0}>
+              <div className="h-full overflow-auto">
+                {selectedTicketId ? (
+                  <TicketDetail ticketId={selectedTicketId} />
+                ) : (
+                  <div className="h-full">
+                    {children}
+                  </div>
+                )}
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        ) : (
+          /* Full-width content for other pages (KB, Settings, etc.) */
+          <div className="flex-1 overflow-auto">
+            {children}
+          </div>
+        )}
       </div>
 
       {/* Create ticket modal */}

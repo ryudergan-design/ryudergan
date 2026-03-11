@@ -1,14 +1,21 @@
+import { Ticket } from 'lucide-react'
+
 /**
- * Ticket list page -- renders within the desk layout.
- *
- * This page is served at /desk/tickets and shows the ticket queue.
- * Most of the heavy lifting happens inside the DeskShell's TicketList
- * component. This page exists so Next.js can route to it correctly
- * and so search params are available for filter-based navigation.
+ * Ticket list page placeholder.
+ * Shown in the 3rd panel when no specific ticket is selected.
  */
 export default function TicketsPage() {
-  // The DeskShell renders the full 4-column layout including TicketList.
-  // This page acts as the default content for the desk route group.
-  // URL search params are read by useTicketFilters() in client components.
-  return null
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center bg-muted/5">
+      <div className="rounded-full bg-primary/10 p-4">
+        <Ticket className="h-8 w-8 text-primary" />
+      </div>
+      <div className="max-w-[300px] space-y-1">
+        <h3 className="font-semibold text-lg">Gerenciamento de Chamados</h3>
+        <p className="text-sm text-muted-foreground">
+          Selecione um chamado na lista à esquerda para visualizar todos os detalhes e o histórico de interações.
+        </p>
+      </div>
+    </div>
+  )
 }

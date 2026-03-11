@@ -1,10 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Ticket, Clock, CheckCircle2 } from 'lucide-react'
+import { Ticket, Clock, CheckCircle2, BarChart3 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { createClient } from '@/lib/supabase/client'
+
+import { useRouter } from 'next/navigation'
 
 interface KPICounts {
   open: number
@@ -17,6 +19,7 @@ interface KPICounts {
  * Displays 3 KPI stat cards: Abertos, Pendentes, Resolvidos Hoje.
  */
 export function EmptyState() {
+  const router = useRouter()
   const [kpis, setKpis] = useState<KPICounts | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -76,53 +79,66 @@ export function EmptyState() {
       value: kpis?.open ?? 0,
       icon: Ticket,
       color: 'text-green-500',
+      href: '/desk/tickets?status=open'
     },
     {
       label: 'Pendentes',
       value: kpis?.awaiting ?? 0,
       icon: Clock,
       color: 'text-yellow-500',
+      href: '/desk/tickets?status=awaiting_client'
     },
     {
       label: 'Resolvidos Hoje',
       value: kpis?.resolvedToday ?? 0,
       icon: CheckCircle2,
       color: 'text-purple-500',
+      href: '/desk/tickets?status=resolved'
     },
   ]
 
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-8 p-8">
+    <div className="flex h-full flex-col items-center justify-center gap-8 p-8 bg-muted/5">
       <div className="text-center">
-        <h2 className="font-sora text-xl font-semibold text-foreground">
-          Selecione um ticket
+        <h2 className="font-sora text-2xl font-semibold text-foreground">
+          Visão Geral do Desk
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Escolha um ticket na lista para ver os detalhes
+          Resumo da operação em tempo real
         </p>
       </div>
 
       <div className="grid w-full max-w-lg grid-cols-3 gap-4">
         {cards.map((card) => (
-          <Card key={card.label} className="text-center">
-            <CardHeader className="pb-2 pt-4">
-              <card.icon className={`mx-auto h-5 w-5 ${card.color}`} />
-            </CardHeader>
-            <CardContent className="pb-4">
-              {loading ? (
-                <Skeleton className="mx-auto h-8 w-12 rounded" />
-              ) : (
-                <p className="text-2xl font-bold text-foreground">
-                  {card.value}
-                </p>
-              )}
-              <CardTitle className="mt-1 text-xs font-medium text-muted-foreground">
-                {card.label}
-              </CardTitle>
-            </CardContent>
-          </Card>
+          <button 
+            key={card.label} 
+            onClick={() => router.push(card.href)}
+            className="group"
+          >
+            <Card className="text-center transition-all hover:shadow-md hover:border-primary/50 hover:-translate-y-1">
+              <CardHeader className="pb-2 pt-4">
+                <card.icon className={`mx-auto h-5 w-5 ${card.color} transition-transform group-hover:scale-110`} />
+              </CardHeader>
+              <CardContent className="pb-4">
+                {loading ? (
+                  <Skeleton className="mx-auto h-8 w-12 rounded" />
+                ) : (
+                  <p className="text-3xl font-bold text-foreground">
+                    {card.value}
+                  </p>
+                )}
+                <CardTitle className="mt-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                  {card.label}
+                </CardTitle>
+              </CardContent>
+            </Card>
+          </button>
         ))}
       </div>
+      
+      <p className="text-xs text-muted-foreground italic mt-4">
+        Clique em um cartão para gerenciar os chamados específicos.
+      </p>
     </div>
   )
 }

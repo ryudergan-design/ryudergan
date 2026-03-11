@@ -16,6 +16,7 @@ export interface ViewFilter {
   status?: TicketStatus[]
   priority?: TicketPriority[]
   assignedTo?: string[]
+  organization?: string
   dateFrom?: string
   dateTo?: string
   search?: string

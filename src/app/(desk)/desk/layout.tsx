@@ -20,7 +20,7 @@ export default async function DeskLayout({
     redirect('/login')
   }
 
-  // Fetch user profile for display name and avatar
+  // Fetch user profile for display name
   const { data: profile } = await supabase
     .from('user_profiles')
     .select('full_name, avatar_url')

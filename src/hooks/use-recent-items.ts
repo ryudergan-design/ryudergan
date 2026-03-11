@@ -6,13 +6,29 @@ import type { RecentItem } from "@/types/search"
 const STORAGE_KEY = "i9-recent-items"
 const MAX_ITEMS = 10
 
+let cachedItems: RecentItem[] = []
+let lastRaw: string | null = null
+
 function getSnapshot(): RecentItem[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    return JSON.parse(raw) as RecentItem[]
+    
+    // If raw string is same as last time, return stable reference
+    if (raw === lastRaw) {
+      return cachedItems
+    }
+    
+    lastRaw = raw
+    if (!raw) {
+      cachedItems = []
+    } else {
+      cachedItems = JSON.parse(raw) as RecentItem[]
+    }
+    return cachedItems
   } catch {
-    return []
+    cachedItems = []
+    lastRaw = null
+    return cachedItems
   }
 }
 

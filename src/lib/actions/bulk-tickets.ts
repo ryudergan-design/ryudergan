@@ -4,6 +4,7 @@ import { z } from "zod"
 import { revalidatePath } from "next/cache"
 import { actionClient } from "@/lib/safe-action"
 import { createClient } from "@/lib/supabase/server"
+import { ensureAgent } from "./utils"
 
 // ---------------------------------------------------------------------------
 // Shared schemas
@@ -46,7 +47,10 @@ export const bulkUpdateStatus = actionClient
     const {
       data: { user },
     } = await supabase.auth.getUser()
-    if (!user) throw new Error("Nao autenticado")
+    if (!user) throw new Error("Não autenticado")
+
+    // Verificar se é atendente
+    await ensureAgent(supabase, user.id)
 
     const { error, count } = await supabase
       .from("tickets")
@@ -75,7 +79,10 @@ export const bulkUpdateAssignee = actionClient
     const {
       data: { user },
     } = await supabase.auth.getUser()
-    if (!user) throw new Error("Nao autenticado")
+    if (!user) throw new Error("Não autenticado")
+
+    // Verificar se é atendente
+    await ensureAgent(supabase, user.id)
 
     const { error, count } = await supabase
       .from("tickets")
@@ -104,7 +111,10 @@ export const bulkUpdatePriority = actionClient
     const {
       data: { user },
     } = await supabase.auth.getUser()
-    if (!user) throw new Error("Nao autenticado")
+    if (!user) throw new Error("Não autenticado")
+
+    // Verificar se é atendente
+    await ensureAgent(supabase, user.id)
 
     const { error, count } = await supabase
       .from("tickets")
@@ -141,7 +151,10 @@ export const bulkUpdateByFilter = actionClient
     const {
       data: { user },
     } = await supabase.auth.getUser()
-    if (!user) throw new Error("Nao autenticado")
+    if (!user) throw new Error("Não autenticado")
+
+    // Verificar se é atendente
+    await ensureAgent(supabase, user.id)
 
     let query = supabase
       .from("tickets")

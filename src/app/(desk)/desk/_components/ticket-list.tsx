@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { getTickets } from '@/lib/queries/ticket-queries'
 import type { TicketRow, TicketQueryParams } from '@/types/agent'
+import type { TicketStatus } from '@/types/tickets'
 import { TicketListItem } from './ticket-list-item'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +14,8 @@ import { BulkActionsBar } from '@/app/(desk)/desk/tickets/_components/bulk-actio
 import { TicketFilters } from '@/app/(desk)/desk/tickets/_components/ticket-filters'
 import { useTicketSelection } from '@/hooks/use-ticket-selection'
 import { useTicketFilters } from '@/hooks/use-ticket-filters'
+import { getBusinessHours } from '@/lib/actions/admin-business-hours'
+import type { BusinessHours } from '@/lib/sla/sla-types'
 
 interface TicketListProps {
   userId: string
@@ -39,18 +42,26 @@ function buildQueryParams(view: string, userId: string, search: string): TicketQ
     base.filters.search = search
   }
 
+  const activeStatuses: TicketStatus[] = ['open', 'in_progress', 'awaiting_client']
+
   switch (view) {
+    case 'inbox':
+      base.filters.statuses = activeStatuses
+      break
     case 'my-tickets':
       base.filters.assignedTo = userId
+      base.filters.statuses = activeStatuses
       break
     case 'past-due':
       base.filters.pastDue = true
       break
     case 'high-priority':
       base.filters.priorities = ['high', 'urgent']
+      base.filters.statuses = activeStatuses
       break
     case 'unassigned':
       base.filters.assignedTo = null
+      base.filters.statuses = activeStatuses
       break
     case 'all':
     case 'all-tickets':
@@ -72,6 +83,7 @@ export function TicketList({
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [agents, setAgents] = useState<AgentOption[]>([])
+  const [businessHours, setBusinessHours] = useState<BusinessHours | null>(null)
 
   const { filters: urlFilters, hasActiveFilters } = useTicketFilters()
 
@@ -100,19 +112,47 @@ export function TicketList({
     fetchAgents()
   }, [])
 
+  // Fetch Business Hours for SLA badges
+  useEffect(() => {
+    async function fetchBH() {
+      try {
+        const bh = await getBusinessHours()
+        setBusinessHours(bh as BusinessHours)
+      } catch (err) {
+        console.error('[TicketList] BH fetch error:', err)
+      }
+    }
+    fetchBH()
+  }, [])
+
   const fetchTickets = useCallback(async () => {
     setLoading(true)
     try {
       const supabase = createClient()
       const params = buildQueryParams(selectedView, userId, search)
 
+      // Apply URL organization filter
+      if (urlFilters.organization && urlFilters.organization !== 'all') {
+        params.filters.organization = urlFilters.organization
+      }
+
       // Merge URL filters with view-based filters
       if (urlFilters.status && urlFilters.status.length > 0) {
-        // URL filters override view filters for status
-        params.filters.status = undefined
-        params.filters.priorities = undefined
-        // We'll use the first status from URL for the legacy single-status filter
-        // But actually set priorities array for multi-select
+        params.filters.statuses = urlFilters.status as any
+        params.filters.status = undefined 
+      } else if (selectedView === 'inbox') {
+        // Force active statuses for inbox if no URL status filter
+        params.filters.statuses = ['open', 'in_progress', 'awaiting_client']
+      }
+      
+      if (urlFilters.priority && urlFilters.priority.length > 0) {
+        params.filters.priorities = urlFilters.priority as any
+        params.filters.priority = undefined
+      }
+
+      if (urlFilters.assignedTo && urlFilters.assignedTo.length > 0) {
+        const first = urlFilters.assignedTo[0]
+        params.filters.assignedTo = first === 'unassigned' ? null : first
       }
 
       const result = await getTickets(supabase, params)
@@ -189,6 +229,7 @@ export function TicketList({
             onSelectTicket={onSelectTicket}
             selection={selection}
             totalInView={count}
+            businessHours={businessHours}
           />
         )}
       </div>

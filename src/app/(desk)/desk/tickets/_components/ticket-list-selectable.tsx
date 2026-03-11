@@ -10,6 +10,8 @@ import { ptBR } from "date-fns/locale/pt-BR"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { TICKET_STATUSES, TICKET_PRIORITIES } from "@/types/tickets"
+import { SlaBadge } from "@/components/tickets/sla-badge"
+import type { BusinessHours } from "@/lib/sla/sla-types"
 
 interface TicketListSelectableProps {
   tickets: TicketRow[]
@@ -17,6 +19,7 @@ interface TicketListSelectableProps {
   onSelectTicket: (id: string) => void
   selection: UseTicketSelectionReturn
   totalInView: number
+  businessHours: BusinessHours | null
 }
 
 function getInitials(name: string): string {
@@ -35,6 +38,7 @@ export function TicketListSelectable({
   onSelectTicket,
   selection,
   totalInView,
+  businessHours,
 }: TicketListSelectableProps) {
   const {
     selected,
@@ -135,9 +139,15 @@ export function TicketListSelectable({
                 <h4 className="text-sm font-medium text-foreground line-clamp-1 flex-1">
                   {ticket.title}
                 </h4>
-                <span className="text-[11px] text-muted-foreground whitespace-nowrap shrink-0">
-                  {relativeDate}
-                </span>
+                {businessHours && ticket.status !== 'resolved' && ticket.status !== 'closed' && (
+                  <SlaBadge 
+                    dueAt={ticket.sla_response_due_at || ticket.sla_resolution_due_at || null}
+                    totalMinutes={ticket.sla_total_response_minutes || ticket.sla_total_resolution_minutes || 60}
+                    pausedAt={ticket.sla_paused_at || null}
+                    elapsedPaused={ticket.sla_elapsed_paused || 0}
+                    businessHours={businessHours}
+                  />
+                )}
               </div>
 
               <div className="mt-1.5 flex items-center gap-2">

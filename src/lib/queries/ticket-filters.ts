@@ -18,8 +18,8 @@ const FILTERED_ROW_SELECT = `
   sla_resolution_due_at, sla_total_resolution_minutes, sla_paused_at,
   category:categories(name, color),
   organization:organizations(name),
-  requester:user_profiles!tickets_requester_id_fkey(full_name, avatar_url),
-  assignee:user_profiles!tickets_assigned_to_fkey(full_name, avatar_url)
+  requester:user_profiles!tickets_requester_id_fkey(full_name),
+  assignee:user_profiles!tickets_assigned_to_fkey(full_name)
 `
 
 // ---------------------------------------------------------------------------

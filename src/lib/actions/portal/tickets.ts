@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { getTenantId } from '@/lib/get-tenant-id'
+import { sendNotification } from '@/lib/notifications/send-notification'
 
 const createTicketSchema = z.object({
   title: z.string().min(3, 'O título deve ter pelo menos 3 caracteres').max(200, 'O título deve ter no máximo 200 caracteres'),
@@ -29,17 +30,28 @@ export async function createTicket(formData: FormData) {
     return { error: 'Organização não encontrada. Contate o suporte.' }
   }
 
+  // Role check: Only solicitante or admin can create tickets through the portal
+  const { data: profile } = await supabase
+    .from('user_profiles')
+    .select('role, full_name')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!profile || (profile.role !== 'solicitante' && profile.role !== 'admin')) {
+    return { error: 'Acesso negado: apenas solicitantes podem abrir chamados no portal.' }
+  }
+
   const rawData = {
     title: formData.get('title'),
     description: formData.get('description'),
     category_id: formData.get('category_id') || null,
-    attachment_paths: formData.get('attachment_paths'),
+    attachment_paths: formData.get('attachment_paths') || undefined,
   }
 
   const result = createTicketSchema.safeParse(rawData)
 
   if (!result.success) {
-    const errorMsg = result.error.errors[0]?.message || 'Dados inválidos'
+    const errorMsg = result.error.issues[0]?.message || 'Dados inválidos'
     return { error: errorMsg }
   }
 
@@ -57,13 +69,26 @@ export async function createTicket(formData: FormData) {
       requester_id: user.id,
       tenant_id: tenantId,
     })
-    .select('id')
+    .select('id, title')
     .single()
 
   if (ticketError) {
     console.error('[portal-tickets] createTicket error:', ticketError.message)
     return { error: 'Erro ao criar chamado. Tente novamente.' }
   }
+
+  // Fire-and-forget notification: New ticket created via portal
+  sendNotification({
+    event: 'ticket_created',
+    tenantId,
+    recipientEmail: 'suporte@i9corp.com.br',
+    data: {
+      ticketTitle: ticket.title,
+      ticketId: ticket.id,
+      requesterName: profile.full_name || user.email,
+      ticketUrl: `${process.env.NEXT_PUBLIC_APP_URL}/desk/tickets/${ticket.id}`,
+    },
+  }).catch(console.error)
 
   // 2. Handle attachments if any
   if (attachment_paths) {

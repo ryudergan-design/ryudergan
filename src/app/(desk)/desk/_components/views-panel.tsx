@@ -14,6 +14,7 @@ import { createClient } from '@/lib/supabase/client'
 import { getViewCounts, type ViewCounts } from '@/lib/queries/ticket-queries'
 import { cn } from '@/lib/utils'
 import { SavedViewsPanel } from '@/app/(desk)/desk/tickets/_components/saved-views-panel'
+import { useTicketFilters } from '@/hooks/use-ticket-filters'
 
 interface ViewsPanelProps {
   userId: string
@@ -62,13 +63,15 @@ export function ViewsPanel({
   const [counts, setCounts] = useState<ViewCounts | null>(null)
   const [loading, setLoading] = useState(true)
 
+  const { filters } = useTicketFilters()
+
   useEffect(() => {
     let cancelled = false
 
     async function fetchCounts() {
       try {
         const supabase = createClient()
-        const result = await getViewCounts(supabase, userId)
+        const result = await getViewCounts(supabase, userId, filters.organization)
         if (!cancelled) {
           setCounts(result)
         }
@@ -83,7 +86,7 @@ export function ViewsPanel({
     return () => {
       cancelled = true
     }
-  }, [userId])
+  }, [userId, filters.organization])
 
   return (
     <div className="flex h-full flex-col border-r bg-background">

@@ -49,8 +49,9 @@ function getRoleHomePath(role: UserRole | null): string {
   switch (role) {
     case 'admin':
     case 'atendente':
-    case 'solicitante':
       return '/desk'
+    case 'solicitante':
+      return '/portal'
     default:
       return '/aguardando-configuracao'
   }
@@ -91,7 +92,7 @@ function isRouteAllowedForRole(
         pathname === '/'
       )
     case 'solicitante':
-      return pathname.startsWith('/desk') || pathname.startsWith('/portal') || pathname === '/'
+      return pathname.startsWith('/portal') || pathname === '/'
     default:
       // No role: only /aguardando-configuracao (handled above)
       return false

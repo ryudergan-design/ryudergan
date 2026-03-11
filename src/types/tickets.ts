@@ -24,6 +24,11 @@ export const TICKET_PRIORITIES = [
   { value: "urgent", label: "Urgente", color: "bg-red-500" },
 ] as const
 
+export const TICKET_CATEGORIES = [
+  { name: "Suporte Geral", color: "#3b82f6" },
+  { name: "Solicitação de Serviço", color: "#10b981" },
+] as const
+
 export type TicketStatus = (typeof TICKET_STATUSES)[number]["value"]
 export type TicketPriority = (typeof TICKET_PRIORITIES)[number]["value"]
 

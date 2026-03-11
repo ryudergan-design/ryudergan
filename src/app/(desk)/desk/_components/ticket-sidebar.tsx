@@ -34,6 +34,9 @@ import { TICKET_STATUSES, TICKET_PRIORITIES } from '@/types/tickets'
 import type { TicketDetail } from '@/types/agent'
 import { createClient } from '@/lib/supabase/client'
 import { updateTicket, addTicketRelation, removeTicketRelation } from '@/lib/actions/ticket-actions'
+import { getBusinessHours } from '@/lib/actions/admin-business-hours'
+import { SlaDetailSection } from '@/components/tickets/sla-detail-section'
+import type { BusinessHours } from '@/lib/sla/sla-types'
 import { cn } from '@/lib/utils'
 
 interface TicketSidebarProps {
@@ -55,27 +58,30 @@ interface RelatedTicket {
 }
 
 export function TicketSidebar({ ticket, onUpdated }: TicketSidebarProps) {
+  const [mounted, setMounted] = useState(false)
   const [isPending, startTransition] = useTransition()
   const [agents, setAgents] = useState<OptionItem[]>([])
   const [categories, setCategories] = useState<OptionItem[]>([])
   const [departments, setDepartments] = useState<OptionItem[]>([])
   const [relatedTickets, setRelatedTickets] = useState<RelatedTicket[]>([])
+  const [businessHours, setBusinessHours] = useState<BusinessHours | null>(null)
 
-  // Tag input state
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  const supabase = createClient()
   const [tagInput, setTagInput] = useState('')
   const [tagSuggestions, setTagSuggestions] = useState<string[]>([])
 
-  // Related ticket search
   const [showRelatedSearch, setShowRelatedSearch] = useState(false)
   const [relatedSearch, setRelatedSearch] = useState('')
   const [relatedSearchResults, setRelatedSearchResults] = useState<{ id: string; title: string }[]>([])
 
-  const supabase = createClient()
-
   // Load dropdown options
   useEffect(() => {
     async function loadOptions() {
-      const [agentsRes, catsRes, deptsRes] = await Promise.all([
+      const [agentsRes, catsRes, deptsRes, bh] = await Promise.all([
         supabase
           .from('user_profiles')
           .select('user_id, full_name')
@@ -83,6 +89,7 @@ export function TicketSidebar({ ticket, onUpdated }: TicketSidebarProps) {
           .order('full_name'),
         supabase.from('categories').select('id, name').order('name'),
         supabase.from('departments').select('id, name').order('name'),
+        getBusinessHours()
       ])
 
       if (agentsRes.data) {
@@ -93,6 +100,9 @@ export function TicketSidebar({ ticket, onUpdated }: TicketSidebarProps) {
       }
       if (deptsRes.data) {
         setDepartments(deptsRes.data.map((d) => ({ id: d.id, name: d.name })))
+      }
+      if (bh) {
+        setBusinessHours(bh as BusinessHours)
       }
     }
     loadOptions()
@@ -232,6 +242,8 @@ export function TicketSidebar({ ticket, onUpdated }: TicketSidebarProps) {
       setRelatedTickets((prev) => prev.filter((r) => r.id !== relationId))
     }
   }
+
+  if (!mounted) return null
 
   return (
     <div className="flex h-full w-[280px] shrink-0 flex-col overflow-y-auto border-l bg-muted/30">
@@ -394,6 +406,15 @@ export function TicketSidebar({ ticket, onUpdated }: TicketSidebarProps) {
           </div>
         </CollapsibleContent>
       </Collapsible>
+
+      {/* SLA section */}
+      {businessHours && (
+        <SlaDetailSection 
+          ticket={ticket} 
+          slaPolicy={(ticket as any).sla_policy}
+          businessHours={businessHours}
+        />
+      )}
 
       {/* Tags section */}
       <Collapsible defaultOpen>

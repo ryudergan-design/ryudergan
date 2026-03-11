@@ -5,13 +5,16 @@ import { revalidatePath } from 'next/cache'
 import { actionClient } from '@/lib/safe-action'
 import { createClient } from '@/lib/supabase/server'
 import { getTenantId } from '@/lib/get-tenant-id'
+import { ensureAgent } from './utils'
+import { sendNotification } from '@/lib/notifications/send-notification'
 
 // ---------------------------------------------------------------------------
 // Schemas
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
 
 const createTicketSchema = z.object({
-  title: z.string().min(1, 'Titulo e obrigatorio').max(200),
+  title: z.string().min(1, 'Título é obrigatório').max(200),
   description: z.string().default(''),
   priority: z.enum(['low', 'medium', 'high', 'urgent']),
   category_id: z.string().uuid().optional(),
@@ -60,13 +63,19 @@ export const createTicket = actionClient
     } = await supabase.auth.getUser()
 
     if (authError || !user) {
-      throw new Error('Voce precisa estar logado para criar um ticket.')
+      throw new Error('Você precisa estar logado para criar um ticket.')
     }
 
     const tenantId = await getTenantId(supabase, user.id)
     if (!tenantId) {
-      throw new Error('Organizacao nao encontrada. Contate o administrador.')
+      throw new Error('Organização não encontrada. Contate o administrador.')
     }
+
+    const { data: profile } = await supabase
+      .from('user_profiles')
+      .select('full_name')
+      .eq('user_id', user.id)
+      .single()
 
     const { data, error } = await supabase
       .from('tickets')
@@ -80,13 +89,26 @@ export const createTicket = actionClient
         status: 'open',
         tags: [],
       })
-      .select('id')
+      .select('id, title')
       .single()
 
     if (error) {
       console.error('[ticket-actions] createTicket error:', error.message)
       throw new Error('Erro ao criar ticket. Tente novamente.')
     }
+
+    // Fire-and-forget notification: New ticket created
+    sendNotification({
+      event: 'ticket_created',
+      tenantId,
+      recipientEmail: 'suporte@i9corp.com.br', // Should be a shared config
+      data: {
+        ticketTitle: data.title,
+        ticketId: data.id,
+        requesterName: profile?.full_name || user.email,
+        ticketUrl: `${process.env.NEXT_PUBLIC_APP_URL}/desk/tickets/${data.id}`,
+      },
+    }).catch(console.error)
 
     revalidatePath('/desk')
     return { id: data.id }
@@ -96,9 +118,15 @@ export const updateTicket = actionClient
   .schema(updateTicketSchema)
   .action(async ({ parsedInput }) => {
     const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Não autenticado')
+
+    // Verificar se é atendente
+    await ensureAgent(supabase, user.id)
+
     const { id, ...fields } = parsedInput
 
-    // Remove undefined fields to avoid overwriting with null
+    // Remover campos undefined
     const updateData: Record<string, unknown> = {}
     for (const [key, value] of Object.entries(fields)) {
       if (value !== undefined) {
@@ -110,6 +138,12 @@ export const updateTicket = actionClient
       return { success: true }
     }
 
+    const { data: oldTicket } = await supabase
+      .from('tickets')
+      .select('status, title, requester_id, tenant_id, requester:user_profiles!requester_id(full_name, user_id)')
+      .eq('id', id)
+      .single()
+
     const { error } = await supabase
       .from('tickets')
       .update(updateData)
@@ -120,6 +154,31 @@ export const updateTicket = actionClient
       throw new Error('Erro ao atualizar ticket. Tente novamente.')
     }
 
+    // Fire-and-forget notification: Ticket resolved
+    if (updateData.status === 'resolved' && oldTicket?.status !== 'resolved' && oldTicket) {
+      const { data: authUser } = await supabase.auth.admin.getUserById(oldTicket.requester_id)
+      if (authUser?.user?.email) {
+        const { data: actorProfile } = await supabase
+          .from('user_profiles')
+          .select('full_name')
+          .eq('user_id', user.id)
+          .single()
+
+        sendNotification({
+          event: 'ticket_resolved',
+          tenantId: oldTicket.tenant_id,
+          recipientEmail: authUser.user.email,
+          recipientName: (oldTicket.requester as any)?.full_name,
+          data: {
+            ticketTitle: oldTicket.title,
+            ticketId: id,
+            resolverName: actorProfile?.full_name || 'Atendente',
+            ticketUrl: `${process.env.NEXT_PUBLIC_APP_URL}/portal/tickets/${id}`,
+          },
+        }).catch(console.error)
+      }
+    }
+
     revalidatePath('/desk')
     return { success: true }
   })
@@ -128,6 +187,17 @@ export const assignTicket = actionClient
   .schema(assignTicketSchema)
   .action(async ({ parsedInput }) => {
     const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Não autenticado')
+
+    // Verificar se é atendente
+    await ensureAgent(supabase, user.id)
+
+    const { data: ticket } = await supabase
+      .from('tickets')
+      .select('title, tenant_id, assigned_to')
+      .eq('id', parsedInput.ticket_id)
+      .single()
 
     const { error } = await supabase
       .from('tickets')
@@ -139,6 +209,38 @@ export const assignTicket = actionClient
       throw new Error('Erro ao atribuir ticket. Tente novamente.')
     }
 
+    // Fire-and-forget notification: Ticket assigned
+    if (parsedInput.assigned_to && parsedInput.assigned_to !== ticket?.assigned_to && ticket) {
+      const { data: authUser } = await supabase.auth.admin.getUserById(parsedInput.assigned_to)
+      if (authUser?.user?.email) {
+        const { data: actorProfile } = await supabase
+          .from('user_profiles')
+          .select('full_name')
+          .eq('user_id', user.id)
+          .single()
+
+        const { data: assigneeProfile } = await supabase
+          .from('user_profiles')
+          .select('full_name')
+          .eq('user_id', parsedInput.assigned_to)
+          .single()
+
+        sendNotification({
+          event: 'ticket_assigned',
+          tenantId: ticket.tenant_id,
+          recipientEmail: authUser.user.email,
+          recipientName: assigneeProfile?.full_name,
+          data: {
+            ticketTitle: ticket.title,
+            ticketId: parsedInput.ticket_id,
+            assigneeName: assigneeProfile?.full_name || 'Atendente',
+            assignerName: actorProfile?.full_name || 'Colega',
+            ticketUrl: `${process.env.NEXT_PUBLIC_APP_URL}/desk/tickets/${parsedInput.ticket_id}`,
+          },
+        }).catch(console.error)
+      }
+    }
+
     revalidatePath('/desk')
     return { success: true }
   })
@@ -146,11 +248,16 @@ export const assignTicket = actionClient
 export const addTicketRelation = actionClient
   .schema(addRelationSchema)
   .action(async ({ parsedInput }) => {
-    if (parsedInput.ticket_id === parsedInput.related_ticket_id) {
-      throw new Error('Um ticket nao pode ser relacionado a si mesmo.')
-    }
-
     const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Não autenticado')
+
+    // Verificar se é atendente
+    await ensureAgent(supabase, user.id)
+
+    if (parsedInput.ticket_id === parsedInput.related_ticket_id) {
+      throw new Error('Um ticket não pode ser relacionado a si mesmo.')
+    }
 
     const { error } = await supabase.from('ticket_relations').insert({
       ticket_id: parsedInput.ticket_id,
@@ -161,9 +268,9 @@ export const addTicketRelation = actionClient
     if (error) {
       console.error('[ticket-actions] addTicketRelation error:', error.message)
       if (error.code === '23505') {
-        throw new Error('Essa relacao ja existe.')
+        throw new Error('Esta relação já existe.')
       }
-      throw new Error('Erro ao adicionar relacao. Tente novamente.')
+      throw new Error('Erro ao adicionar relação. Tente novamente.')
     }
 
     revalidatePath('/desk')
@@ -174,6 +281,11 @@ export const removeTicketRelation = actionClient
   .schema(removeRelationSchema)
   .action(async ({ parsedInput }) => {
     const supabase = await createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) throw new Error('Não autenticado')
+
+    // Verificar se é atendente
+    await ensureAgent(supabase, user.id)
 
     const { error } = await supabase
       .from('ticket_relations')
@@ -182,7 +294,7 @@ export const removeTicketRelation = actionClient
 
     if (error) {
       console.error('[ticket-actions] removeTicketRelation error:', error.message)
-      throw new Error('Erro ao remover relacao. Tente novamente.')
+      throw new Error('Erro ao remover relação. Tente novamente.')
     }
 
     revalidatePath('/desk')

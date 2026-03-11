@@ -10,17 +10,56 @@ import { Timeline } from '@/components/timeline/timeline'
 import { Composer } from '@/components/composer/composer'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Badge } from '@/components/ui/badge'
-import { AlertCircle } from 'lucide-react'
+import { 
+  AlertCircle, 
+  MoreHorizontal, 
+  BookOpen,
+  Loader2 
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Button } from '@/components/ui/button'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
+import { createArticleFromTicket } from '@/lib/actions/knowledge'
 
 interface TicketDetailProps {
   ticketId: string
 }
 
 export function TicketDetail({ ticketId }: TicketDetailProps) {
+  const router = useRouter()
   const [ticket, setTicket] = useState<TicketDetailType | null>(null)
   const [loading, setLoading] = useState(true)
+  const [creatingKb, setCreatingKb] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const handleCreateKb = async () => {
+    if (!ticket) return
+    
+    setCreatingKb(true)
+    try {
+      const result = await createArticleFromTicket({ ticketId: ticket.id })
+      
+      // Handle next-safe-action response
+      if (result && 'data' in result && result.data) {
+        toast.success('Artigo criado! Redirecionando para o editor...')
+        router.push(`/desk/knowledge/${result.data.id}/edit`)
+      } else {
+        toast.error('Erro ao criar artigo')
+      }
+    } catch (err) {
+      console.error('[TicketDetail] KB creation error:', err)
+      toast.error('Erro ao processar solicitação')
+    } finally {
+      setCreatingKb(false)
+    }
+  }
 
   const fetchTicket = useCallback(async () => {
     setLoading(true)
@@ -86,21 +125,39 @@ export function TicketDetail({ ticketId }: TicketDetailProps) {
       {/* Main content area */}
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Ticket header */}
-        <div className="border-b px-6 py-4">
-          <div className="flex items-center gap-3">
-            <h2 className="text-lg font-semibold text-foreground">
-              {ticket.title}
-            </h2>
-            {statusMeta && (
-              <Badge variant="secondary" className="text-xs">
-                <span className={cn('h-2 w-2 rounded-full mr-1.5', statusMeta.color)} />
-                {statusMeta.label}
-              </Badge>
-            )}
+        <div className="border-b px-6 py-4 flex items-center justify-between">
+          <div className="flex flex-col">
+            <div className="flex items-center gap-3">
+              <h2 className="text-lg font-semibold text-foreground">
+                {ticket.title}
+              </h2>
+              {statusMeta && (
+                <Badge variant="secondary" className="text-xs">
+                  <span className={cn('h-2 w-2 rounded-full mr-1.5', statusMeta.color)} />
+                  {statusMeta.label}
+                </Badge>
+              )}
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground font-mono">
+              #{ticket.id.slice(0, 8)}
+            </p>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground font-mono">
-            #{ticket.id.slice(0, 8)}
-          </p>
+
+          <div className="flex items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8" disabled={creatingKb}>
+                  {creatingKb ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem onClick={handleCreateKb} disabled={creatingKb}>
+                  <BookOpen className="mr-2 h-4 w-4" />
+                  <span>Adicionar ao KB</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         </div>
 
         {/* Timeline + Composer */}
